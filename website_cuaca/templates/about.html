@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Aplikasi Cuaca Indonesia{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header Section -->
+    <div class="text-center mb-12 animate-fade-in">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+            <i class="fas fa-users mr-3"></i>Tentang Kami
+        </h1>
+        <p class="text-xl text-white/90 max-w-3xl mx-auto">
+            Kenali tim di balik Aplikasi Cuaca Indonesia yang berdedikasi untuk memberikan informasi cuaca terbaik
+        </p>
+    </div>
+
+    <!-- About Project Section -->
+    <div class="glass-card rounded-3xl p-8 md:p-12 mb-12">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-rocket text-purple-600 mr-2"></i>Tentang Proyek Ini
+                </h2>
+                <p class="text-gray-600 mb-4 leading-relaxed">
+                    Aplikasi Cuaca Indonesia adalah sebuah platform yang dikembangkan untuk memberikan informasi cuaca yang akurat dan mudah diakses oleh seluruh masyarakat Indonesia.
+                </p>
+                <p class="text-gray-600 mb-4 leading-relaxed">
+                    Proyek ini dibuat sebagai bagian dari tugas mata kuliah pemrograman web, dengan tujuan untuk menerapkan teknologi modern dalam membangun aplikasi web yang responsif dan user-friendly.
+                </p>
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-4">
+                        <i class="fas fa-code text-blue-600 text-2xl mb-2"></i>
+                        <p class="font-semibold text-gray-800">Django + Python</p>
+                        <p class="text-sm text-gray-600">Backend Framework</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4">
+                        <i class="fas fa-paint-brush text-purple-600 text-2xl mb-2"></i>
+                        <p class="font-semibold text-gray-800">Tailwind CSS</p>
+                        <p class="text-sm text-gray-600">Frontend Styling</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-pink-50 to-red-50 rounded-xl p-4">
+                        <i class="fas fa-cloud text-pink-600 text-2xl mb-2"></i>
+                        <p class="font-semibold text-gray-800">Google Cloud API</p>
+                        <p class="text-sm text-gray-600">Weather Data</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-50 to-blue-50 rounded-xl p-4">
+                        <i class="fas fa-mobile-alt text-green-600 text-2xl mb-2"></i>
+                        <p class="font-semibold text-gray-800">Responsive Design</p>
+                        <p class="text-sm text-gray-600">All Devices</p>
+                    </div>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-400 rounded-3xl blur-2xl opacity-30"></div>
+                <div class="relative bg-gradient-to-br from-blue-100 to-purple-100 rounded-3xl p-8 text-center">
+                    <div class="text-8xl mb-4">💻</div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Web Development Project</h3>
+                    <p class="text-gray-600">Built with Modern Technologies</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Section -->
+    <div class="mb-12">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-3">
+                <i class="fas fa-user-friends mr-2"></i>Tim Pengembang
+            </h2>
+            <p class="text-lg text-white/90">
+                Kelompok kami terdiri dari 5 orang mahasiswa yang bersemangat
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for member in team_members %}
+            <div class="glass-card rounded-2xl overflow-hidden hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+                <div class="bg-gradient-to-br from-blue-500 to-purple-600 h-32"></div>
+                <div class="relative px-6 pb-6">
+                    <div class="absolute -top-16 left-1/2 transform -translate-x-1/2">
+                        <img src="{{ member.photo }}" alt="{{ member.name }}" class="w-32 h-32 rounded-full border-4 border-white shadow-xl">
+                    </div>
+                    <div class="pt-20 text-center">
+                        <h3 class="text-xl font-bold text-gray-800 mb-1">{{ member.name }}</h3>
+                        <p class="text-purple-600 font-semibold mb-2">{{ member.role }}</p>
+                        <p class="text-gray-600 text-sm mb-4">
+                            <i class="fas fa-id-card mr-2"></i>NIM: {{ member.nim }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Mission & Vision -->
+    <div class="grid md:grid-cols-2 gap-6 mb-12">
+        <!-- Mission -->
+        <div class="glass-card rounded-2xl p-8">
+            <div class="bg-gradient-to-br from-blue-500 to-blue-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                <i class="fas fa-bullseye text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">Misi Kami</h3>
+            <ul class="space-y-3">
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span class="text-gray-600">Menyediakan informasi cuaca yang akurat dan real-time</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span class="text-gray-600">Membuat interface yang mudah digunakan untuk semua kalangan</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span class="text-gray-600">Membantu masyarakat merencanakan aktivitas berdasarkan cuaca</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span class="text-gray-600">Terus berinovasi dengan teknologi terkini</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Vision -->
+        <div class="glass-card rounded-2xl p-8">
+            <div class="bg-gradient-to-br from-purple-500 to-purple-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                <i class="fas fa-eye text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">Visi Kami</h3>
+            <p class="text-gray-600 mb-4 leading-relaxed">
+                Menjadi platform informasi cuaca terdepan di Indonesia yang dapat diandalkan oleh seluruh masyarakat untuk mendapatkan data cuaca yang akurat, cepat, dan mudah diakses kapan saja dan di mana saja.
+            </p>
+            <p class="text-gray-600 leading-relaxed">
+                Kami berkomitmen untuk terus berkembang dan memberikan layanan terbaik dalam menyajikan informasi cuaca yang berguna untuk kehidupan sehari-hari masyarakat Indonesia.
+            </p>
+        </div>
+    </div>
+
+    <!-- Contact CTA -->
+    <div class="glass-card rounded-3xl p-8 md:p-12 text-center">
+        <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            Ingin Tahu Lebih Lanjut?
+        </h2>
+        <p class="text-lg text-gray-600 mb-6 max-w-2xl mx-auto">
+            Jangan ragu untuk menghubungi kami jika Anda memiliki pertanyaan atau saran untuk pengembangan aplikasi ini
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'feedback' %}" class="bg-white border-2 border-purple-600 text-purple-600 px-8 py-4 rounded-xl font-semibold hover:bg-purple-50 transition-all duration-300">
+                <i class="fas fa-star mr-2"></i>Berikan Feedback
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

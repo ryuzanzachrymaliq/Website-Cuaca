@@ -1,0 +1,497 @@
+{% extends 'base.html' %}
+
+{% block title %}Cek Cuaca - Aplikasi Cuaca Indonesia{% endblock %}
+
+{% block extra_css %}
+<style>
+  .weather-card {
+    transition: all 0.3s ease;
+  }
+
+  .loading {
+    display: inline-block;
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .weather-icon {
+    font-size: 8rem;
+    text-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  
+  .recommendation-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    animation: slideInUp 0.5s ease-out;
+  }
+  
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .recommendation-item {
+    animation: fadeIn 0.3s ease-out;
+    animation-fill-mode: both;
+  }
+  
+  .recommendation-item:nth-child(1) { animation-delay: 0.1s; }
+  .recommendation-item:nth-child(2) { animation-delay: 0.2s; }
+  .recommendation-item:nth-child(3) { animation-delay: 0.3s; }
+  .recommendation-item:nth-child(4) { animation-delay: 0.4s; }
+  .recommendation-item:nth-child(5) { animation-delay: 0.5s; }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+  <!-- Header Section -->
+  <div class="text-center mb-12 animate-fade-in">
+    <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+      <i class="fas fa-cloud-sun-rain mr-3"></i>Cek Cuaca
+    </h1>
+    <p class="text-xl text-white/90 max-w-3xl mx-auto">
+      Masukkan nama kota untuk mendapatkan informasi cuaca terkini dan rekomendasi aktivitas
+    </p>
+  </div>
+
+  <!-- Search Section -->
+  <div class="glass-card rounded-3xl p-8 mb-8 max-w-3xl mx-auto">
+    <form id="weatherForm" class="flex flex-col sm:flex-row gap-4">
+      <div class="flex-1 relative">
+        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl"></i>
+        <input
+          type="text"
+          id="cityInput"
+          placeholder="Masukkan nama kota (contoh: Jakarta, Bandung, Surabaya)"
+          class="w-full pl-12 pr-4 py-4 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none transition-colors text-lg"
+          required
+        />
+      </div>
+      <button 
+        type="submit" 
+        id="searchBtn"
+        class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl font-semibold hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+      >
+        <i class="fas fa-search mr-2"></i>Cari Cuaca
+      </button>
+    </form>
+
+    <!-- Quick City Buttons -->
+    <div class="mt-6">
+      <p class="text-gray-600 text-sm mb-3 font-semibold">Kota Populer:</p>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="searchCity('Jakarta')" class="quick-city-btn px-4 py-2 bg-white hover:bg-purple-50 text-gray-700 rounded-full text-sm font-medium border-2 border-gray-200 hover:border-purple-300 transition-all">Jakarta</button>
+        <button onclick="searchCity('Bandung')" class="quick-city-btn px-4 py-2 bg-white hover:bg-purple-50 text-gray-700 rounded-full text-sm font-medium border-2 border-gray-200 hover:border-purple-300 transition-all">Bandung</button>
+        <button onclick="searchCity('Surabaya')" class="quick-city-btn px-4 py-2 bg-white hover:bg-purple-50 text-gray-700 rounded-full text-sm font-medium border-2 border-gray-200 hover:border-purple-300 transition-all">Surabaya</button>
+        <button onclick="searchCity('Yogyakarta')" class="quick-city-btn px-4 py-2 bg-white hover:bg-purple-50 text-gray-700 rounded-full text-sm font-medium border-2 border-gray-200 hover:border-purple-300 transition-all">Yogyakarta</button>
+        <button onclick="searchCity('Bali')" class="quick-city-btn px-4 py-2 bg-white hover:bg-purple-50 text-gray-700 rounded-full text-sm font-medium border-2 border-gray-200 hover:border-purple-300 transition-all">Bali</button>
+        <button onclick="searchCity('Medan')" class="quick-city-btn px-4 py-2 bg-white hover:bg-purple-50 text-gray-700 rounded-full text-sm font-medium border-2 border-gray-200 hover:border-purple-300 transition-all">Medan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div id="loadingState" class="hidden text-center py-12">
+    <div class="loading mx-auto mb-4"></div>
+    <p class="text-white text-xl font-semibold">Mengambil data cuaca...</p>
+  </div>
+
+  <!-- Error State -->
+  <div id="errorState" class="hidden glass-card rounded-2xl p-8 max-w-2xl mx-auto bg-red-50">
+    <div class="text-center">
+      <i class="fas fa-exclamation-triangle text-red-500 text-6xl mb-4"></i>
+      <h3 class="text-2xl font-bold text-red-800 mb-2">Terjadi Kesalahan</h3>
+      <p id="errorMessage" class="text-red-700 mb-4"></p>
+      <button 
+        onclick="hideError()" 
+        class="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg transition-colors"
+      >
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- Weather Result -->
+  <div id="weatherResult" class="hidden animate-fade-in">
+    <!-- Main Weather Card -->
+    <div class="glass-card rounded-3xl p-8 md:p-12 mb-8">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div class="text-center md:text-left">
+          <h2 id="locationName" class="text-3xl md:text-4xl font-bold text-gray-800 mb-2"></h2>
+          <p class="text-gray-600 mb-6">
+            <i class="fas fa-calendar-alt mr-2"></i>
+            <span id="currentDate"></span> • <span id="timePeriod" class="capitalize font-semibold"></span>
+          </p>
+          <div class="flex items-center justify-center md:justify-start mb-4">
+            <div id="weatherIcon" class="weather-icon">🌤️</div>
+          </div>
+          <p id="weatherDescription" class="text-2xl text-gray-700 font-semibold mb-6"></p>
+          <div class="text-7xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <span id="temperature">--</span>°C
+          </div>
+          <p class="text-gray-600 mt-2">Terasa seperti <span id="feelsLike" class="font-semibold">--</span>°C</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Humidity -->
+          <div class="stat-card rounded-2xl p-6">
+            <div class="flex items-center mb-2">
+              <i class="fas fa-tint text-blue-500 text-2xl mr-3"></i>
+              <span class="text-gray-600 font-semibold">Kelembaban</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-800"><span id="humidity">--</span>%</p>
+          </div>
+
+          <!-- Wind Speed -->
+          <div class="stat-card rounded-2xl p-6">
+            <div class="flex items-center mb-2">
+              <i class="fas fa-wind text-green-500 text-2xl mr-3"></i>
+              <span class="text-gray-600 font-semibold">Kec. Angin</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-800"><span id="windSpeed">--</span> m/s</p>
+          </div>
+
+          <!-- Pressure -->
+          <div class="stat-card rounded-2xl p-6">
+            <div class="flex items-center mb-2">
+              <i class="fas fa-compress-arrows-alt text-purple-500 text-2xl mr-3"></i>
+              <span class="text-gray-600 font-semibold">Tekanan</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-800"><span id="pressure">--</span> hPa</p>
+          </div>
+
+          <!-- Visibility -->
+          <div class="stat-card rounded-2xl p-6">
+            <div class="flex items-center mb-2">
+              <i class="fas fa-eye text-orange-500 text-2xl mr-3"></i>
+              <span class="text-gray-600 font-semibold">Jarak Pandang</span>
+            </div>
+            <p class="text-3xl font-bold text-gray-800"><span id="visibility">--</span> km</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Recommendations Section -->
+    <div class="mb-8">
+      <h2 class="text-3xl font-bold text-white text-center mb-6">
+        <i class="fas fa-lightbulb mr-2"></i>Rekomendasi Untuk Anda
+      </h2>
+      
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Warnings -->
+        <div id="warningsCard" class="recommendation-card rounded-2xl p-6">
+          <h3 class="text-xl font-bold text-red-600 mb-4 flex items-center">
+            <i class="fas fa-exclamation-triangle mr-2"></i>Peringatan
+          </h3>
+          <div id="warningsList" class="space-y-3">
+            <!-- Will be populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div id="recommendationsCard" class="recommendation-card rounded-2xl p-6">
+          <h3 class="text-xl font-bold text-green-600 mb-4 flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>Rekomendasi
+          </h3>
+          <div id="recommendationsList" class="space-y-3">
+            <!-- Will be populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Clothing Tips -->
+        <div id="clothingCard" class="recommendation-card rounded-2xl p-6">
+          <h3 class="text-xl font-bold text-blue-600 mb-4 flex items-center">
+            <i class="fas fa-tshirt mr-2"></i>Tips Pakaian
+          </h3>
+          <div id="clothingList" class="space-y-3">
+            <!-- Will be populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Activity Tips -->
+        <div id="activityCard" class="recommendation-card rounded-2xl p-6">
+          <h3 class="text-xl font-bold text-purple-600 mb-4 flex items-center">
+            <i class="fas fa-running mr-2"></i>Saran Aktivitas
+          </h3>
+          <div id="activityList" class="space-y-3">
+            <!-- Will be populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Cloud Cover -->
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">
+            <i class="fas fa-cloud text-gray-500 mr-2"></i>Tutupan Awan
+          </h3>
+          <span id="clouds" class="text-2xl font-bold text-purple-600">--%</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-3">
+          <div id="cloudsBar" class="bg-gradient-to-r from-blue-400 to-purple-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- UV Index -->
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">
+            <i class="fas fa-sun text-yellow-500 mr-2"></i>Indeks UV
+          </h3>
+          <span id="uvIndex" class="text-2xl font-bold text-purple-600">--</span>
+        </div>
+        <p id="uvDescription" class="text-gray-600 text-sm"></p>
+      </div>
+
+      <!-- Wind Direction -->
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">
+            <i class="fas fa-location-arrow text-blue-500 mr-2"></i>Arah Angin
+          </h3>
+          <span id="windDirection" class="text-2xl font-bold text-purple-600">--°</span>
+        </div>
+        <p id="windDirectionText" class="text-gray-600 text-sm"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const weatherForm = document.getElementById("weatherForm");
+  const cityInput = document.getElementById("cityInput");
+  const searchBtn = document.getElementById("searchBtn");
+  const loadingState = document.getElementById("loadingState");
+  const errorState = document.getElementById("errorState");
+  const weatherResult = document.getElementById("weatherResult");
+
+  // Set current date
+  const now = new Date();
+  const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+  document.getElementById("currentDate").textContent = now.toLocaleDateString("id-ID", options);
+
+  weatherForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const city = cityInput.value.trim();
+    if (city) {
+      await getWeather(city);
+    }
+  });
+
+  function searchCity(city) {
+    cityInput.value = city;
+    getWeather(city);
+  }
+
+  function hideError() {
+    errorState.classList.add("hidden");
+  }
+
+  function setLoading(isLoading) {
+    searchBtn.disabled = isLoading;
+    const quickCityBtns = document.querySelectorAll('.quick-city-btn');
+    quickCityBtns.forEach(btn => btn.disabled = isLoading);
+  }
+
+  function displayRecommendations(data) {
+    // Time period
+    const timePeriodMap = {
+      'pagi': 'Pagi Hari',
+      'siang': 'Siang Hari', 
+      'sore': 'Sore Hari',
+      'malam': 'Malam Hari'
+    };
+    document.getElementById('timePeriod').textContent = timePeriodMap[data.time_period] || data.time_period;
+
+    // Warnings
+    const warningsList = document.getElementById('warningsList');
+    if (data.warnings && data.warnings.length > 0) {
+      warningsList.innerHTML = data.warnings.map((warning, index) => `
+        <div class="recommendation-item flex items-start p-3 bg-red-50 rounded-lg border-l-4 border-red-500">
+          <i class="fas fa-exclamation-circle text-red-500 mt-1 mr-3"></i>
+          <p class="text-gray-700 text-sm">${warning}</p>
+        </div>
+      `).join('');
+    } else {
+      warningsList.innerHTML = '<p class="text-gray-500 text-sm italic">Tidak ada peringatan khusus</p>';
+    }
+
+    // Recommendations
+    const recommendationsList = document.getElementById('recommendationsList');
+    if (data.recommendations && data.recommendations.length > 0) {
+      recommendationsList.innerHTML = data.recommendations.map((rec, index) => `
+        <div class="recommendation-item flex items-start p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
+          <i class="fas fa-check text-green-500 mt-1 mr-3"></i>
+          <p class="text-gray-700 text-sm">${rec}</p>
+        </div>
+      `).join('');
+    } else {
+      recommendationsList.innerHTML = '<p class="text-gray-500 text-sm italic">Tidak ada rekomendasi khusus</p>';
+    }
+
+    // Clothing Tips
+    const clothingList = document.getElementById('clothingList');
+    if (data.clothing_tips && data.clothing_tips.length > 0) {
+      clothingList.innerHTML = data.clothing_tips.map((tip, index) => `
+        <div class="recommendation-item flex items-start p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+          <i class="fas fa-tshirt text-blue-500 mt-1 mr-3"></i>
+          <p class="text-gray-700 text-sm">${tip}</p>
+        </div>
+      `).join('');
+    } else {
+      clothingList.innerHTML = '<p class="text-gray-500 text-sm italic">Tidak ada tips khusus</p>';
+    }
+
+    // Activity Tips
+    const activityList = document.getElementById('activityList');
+    if (data.activity_tips && data.activity_tips.length > 0) {
+      activityList.innerHTML = data.activity_tips.map((tip, index) => `
+        <div class="recommendation-item flex items-start p-3 bg-purple-50 rounded-lg border-l-4 border-purple-500">
+          <i class="fas fa-running text-purple-500 mt-1 mr-3"></i>
+          <p class="text-gray-700 text-sm">${tip}</p>
+        </div>
+      `).join('');
+    } else {
+      activityList.innerHTML = '<p class="text-gray-500 text-sm italic">Tidak ada saran aktivitas khusus</p>';
+    }
+  }
+
+  async function getWeather(city) {
+    // Show loading, hide others
+    loadingState.classList.remove("hidden");
+    errorState.classList.add("hidden");
+    weatherResult.classList.add("hidden");
+    setLoading(true);
+
+    try {
+      const response = await fetch(`/api/weather/?city=${encodeURIComponent(city)}`);
+      
+      const contentType = response.headers.get("content-type");
+      
+      if (!contentType || !contentType.includes("application/json")) {
+        console.error("Response bukan JSON:", await response.text());
+        throw new Error("Server mengembalikan respons yang tidak valid. Silakan cek konfigurasi API key.");
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || `Gagal mengambil data cuaca (Error ${response.status})`);
+      }
+
+      // Update UI with weather data
+      document.getElementById("locationName").textContent = data.location;
+      document.getElementById("temperature").textContent = data.temperature;
+      document.getElementById("feelsLike").textContent = data.feels_like;
+      document.getElementById("weatherDescription").textContent = data.description;
+      document.getElementById("humidity").textContent = data.humidity;
+      document.getElementById("windSpeed").textContent = data.wind_speed;
+      document.getElementById("pressure").textContent = data.pressure;
+      document.getElementById("visibility").textContent = data.visibility;
+      document.getElementById("clouds").textContent = data.clouds;
+      document.getElementById("cloudsBar").style.width = data.clouds + "%";
+      document.getElementById("uvIndex").textContent = data.uv_index;
+      document.getElementById("windDirection").textContent = data.wind_direction;
+
+      // Weather icon
+      const icon = getWeatherIcon(data.description);
+      document.getElementById("weatherIcon").textContent = icon;
+
+      // UV description
+      const uvDesc = getUVDescription(data.uv_index);
+      document.getElementById("uvDescription").textContent = uvDesc;
+
+      // Wind direction text
+      const windDir = getWindDirection(data.wind_direction);
+      document.getElementById("windDirectionText").textContent = windDir;
+
+      // Display recommendations from Python backend
+      displayRecommendations(data);
+
+      // Hide loading, show result
+      loadingState.classList.add("hidden");
+      weatherResult.classList.remove("hidden");
+      
+      // Scroll to recommendations smoothly
+      setTimeout(() => {
+        document.getElementById('weatherResult').scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start' 
+        });
+      }, 300);
+      
+    } catch (error) {
+      console.error("Error:", error);
+      loadingState.classList.add("hidden");
+      errorState.classList.remove("hidden");
+      document.getElementById("errorMessage").textContent = error.message || "Terjadi kesalahan yang tidak diketahui";
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function getWeatherIcon(description) {
+    const desc = description.toLowerCase();
+    if (desc.includes("cerah") || desc.includes("sunny") || desc.includes("clear")) return "☀️";
+    if (desc.includes("berawan") || desc.includes("cloudy") || desc.includes("cloud")) return "⛅";
+    if (desc.includes("hujan") || desc.includes("rain")) return "🌧️";
+    if (desc.includes("petir") || desc.includes("thunder") || desc.includes("storm")) return "⛈️";
+    if (desc.includes("kabut") || desc.includes("fog") || desc.includes("mist")) return "🌫️";
+    if (desc.includes("salju") || desc.includes("snow")) return "🌨️";
+    return "🌤️";
+  }
+
+  function getUVDescription(uv) {
+    if (uv <= 2) return "Rendah - Aman untuk beraktivitas";
+    if (uv <= 5) return "Sedang - Gunakan pelindung";
+    if (uv <= 7) return "Tinggi - Hindari siang hari";
+    if (uv <= 10) return "Sangat Tinggi - Gunakan perlindungan ekstra";
+    return "Ekstrem - Hindari paparan langsung";
+  }
+
+  function getWindDirection(degrees) {
+    const directions = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"];
+    const index = Math.round(degrees / 45) % 8;
+    return `Dari arah ${directions[index]}`;
+  }
+</script>
+{% endblock %}

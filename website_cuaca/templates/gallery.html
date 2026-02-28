@@ -1,0 +1,210 @@
+{% extends 'base.html' %} {% block title %}Gallery - Aplikasi Cuaca Indonesia{% endblock %} {% block extra_css %}
+<style>
+  .gallery-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    cursor: pointer;
+  }
+
+  .gallery-item img {
+    transition: transform 0.5s ease;
+  }
+
+  .gallery-item:hover img {
+    transform: scale(1.1);
+  }
+
+  .gallery-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+    padding: 1.5rem;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+
+  .gallery-item:hover .gallery-overlay {
+    transform: translateY(0);
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    animation: fadeIn 0.3s;
+  }
+
+  .modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-content {
+    max-width: 90%;
+    max-height: 90%;
+    animation: zoomIn 0.3s;
+  }
+
+  @keyframes zoomIn {
+    from {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .close-modal {
+    position: absolute;
+    top: 20px;
+    right: 40px;
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .close-modal:hover {
+    transform: scale(1.2);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container mx-auto px-4 py-8">
+  <!-- Header Section -->
+  <div class="text-center mb-12 animate-fade-in">
+    <h1 class="text-4xl md:text-5xl font-bold text-white mb-4"><i class="fas fa-images mr-3"></i>Galeri Cuaca</h1>
+    <p class="text-xl text-white/90 max-w-3xl mx-auto">Dokumentasi berbagai kondisi cuaca di seluruh Indonesia</p>
+  </div>
+
+  <!-- Filter Buttons -->
+  <div class="glass-card rounded-2xl p-6 mb-8">
+    <div class="flex flex-wrap justify-center gap-3">
+      <button onclick="filterGallery('all')" class="filter-btn active px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full font-semibold hover:shadow-lg transition-all duration-300">
+        <i class="fas fa-th mr-2"></i>Semua
+      </button>
+      <button onclick="filterGallery('cerah')" class="filter-btn px-6 py-2 bg-white text-gray-700 rounded-full font-semibold hover:bg-blue-50 transition-all duration-300"><i class="fas fa-sun mr-2"></i>Cerah</button>
+      <button onclick="filterGallery('hujan')" class="filter-btn px-6 py-2 bg-white text-gray-700 rounded-full font-semibold hover:bg-blue-50 transition-all duration-300"><i class="fas fa-cloud-rain mr-2"></i>Hujan</button>
+      <button onclick="filterGallery('kabut')" class="filter-btn px-6 py-2 bg-white text-gray-700 rounded-full font-semibold hover:bg-blue-50 transition-all duration-300"><i class="fas fa-smog mr-2"></i>Kabut</button>
+      <button onclick="filterGallery('mendung')" class="filter-btn px-6 py-2 bg-white text-gray-700 rounded-full font-semibold hover:bg-blue-50 transition-all duration-300"><i class="fas fa-cloud mr-2"></i>Mendung</button>
+    </div>
+  </div>
+
+  <!-- Gallery Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    {% for item in gallery_items %}
+    <div class="gallery-item glass-card" onclick="openModal('modal{{ forloop.counter }}')">
+      <img src="{{ item.image }}" alt="{{ item.title }}" class="w-full h-64 object-cover" />
+      <div class="gallery-overlay">
+        <h3 class="text-white font-bold text-xl mb-1">{{ item.title }}</h3>
+        <p class="text-white/80 text-sm mb-2">{{ item.description }}</p>
+        <div class="flex items-center text-white/70 text-xs">
+          <i class="fas fa-calendar-alt mr-2"></i>
+          <span>{{ item.date }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for each image -->
+    <div id="modal{{ forloop.counter }}" class="modal" onclick="closeModal('modal{{ forloop.counter }}')">
+      <span class="close-modal">&times;</span>
+      <div class="text-center px-4">
+        <img src="{{ item.image }}" alt="{{ item.title }}" class="modal-content rounded-2xl" />
+        <div class="glass-card rounded-2xl p-4 mt-4 inline-block">
+          <h3 class="text-white font-bold text-xl mb-2">{{ item.title }}</h3>
+          <p class="text-white/80 mb-2">{{ item.description }}</p>
+          <p class="text-white/60 text-sm"><i class="fas fa-calendar-alt mr-2"></i>{{ item.date }}</p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Statistics -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="glass-card rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-2">📸</div>
+      <div class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1">{{ gallery_items|length }}</div>
+      <p class="text-gray-600 font-medium">Total Foto</p>
+    </div>
+    <div class="glass-card rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-2">🌆</div>
+      <div class="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-1">15+</div>
+      <p class="text-gray-600 font-medium">Kota</p>
+    </div>
+    <div class="glass-card rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-2">☁️</div>
+      <div class="text-3xl font-bold bg-gradient-to-r from-pink-600 to-red-600 bg-clip-text text-transparent mb-1">8+</div>
+      <p class="text-gray-600 font-medium">Kondisi Cuaca</p>
+    </div>
+    <div class="glass-card rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-2">📅</div>
+      <div class="text-3xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent mb-1">2026</div>
+      <p class="text-gray-600 font-medium">Tahun</p>
+    </div>
+  </div>
+  <!-- Upload Section -->
+  <a href="https://wa.link/rn2nuj" target="_blank" class="block">
+    <div class="glass-card rounded-3xl p-8 md:p-12 text-center hover:scale-[1.02] transition-transform cursor-pointer">
+      <div class="text-6xl mb-4">📤</div>
+      <h2 class="text-3xl font-bold text-gray-800 mb-4">Punya Foto Cuaca Menarik?</h2>
+      <p class="text-lg text-gray-600 mb-6 max-w-2xl mx-auto">Bagikan dokumentasi cuaca Anda dengan kami! Kirimkan foto-foto menarik tentang kondisi cuaca di daerah Anda.</p>
+    </div>
+  </a>
+</div>
+<script>
+  function openModal(modalId) {
+    document.getElementById(modalId).classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove("active");
+    document.body.style.overflow = "auto";
+  }
+
+  function filterGallery(category) {
+    // Update active button
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.classList.remove("active", "bg-gradient-to-r", "from-blue-600", "to-purple-600", "text-white");
+      btn.classList.add("bg-white", "text-gray-700");
+    });
+
+    event.target.classList.add("active", "bg-gradient-to-r", "from-blue-600", "to-purple-600", "text-white");
+    event.target.classList.remove("bg-white", "text-gray-700");
+
+    // Filter logic (ini contoh sederhana, bisa dikembangkan lebih lanjut)
+    const items = document.querySelectorAll(".gallery-item");
+    items.forEach((item) => {
+      if (category === "all") {
+        item.style.display = "block";
+      } else {
+        const title = item.querySelector("h3").textContent.toLowerCase();
+        item.style.display = title.includes(category) ? "block" : "none";
+      }
+    });
+  }
+
+  // Close modal with Escape key
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".modal.active").forEach((modal) => {
+        modal.classList.remove("active");
+      });
+      document.body.style.overflow = "auto";
+    }
+  });
+</script>
+{% endblock %}

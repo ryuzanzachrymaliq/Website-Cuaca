@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Aplikasi Cuaca Indonesia{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Hero Section -->
+    <div class="glass-card rounded-3xl p-8 md:p-12 mb-8 animate-fade-in">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    Selamat Datang di 
+                    <span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        Aplikasi Cuaca Indonesia
+                    </span>
+                </h1>
+                <p class="text-lg text-gray-600 mb-6 leading-relaxed">
+                    Dapatkan informasi cuaca terkini dan akurat untuk seluruh wilayah Indonesia. 
+                    Kami menyediakan data cuaca real-time yang dapat diandalkan untuk membantu aktivitas harian Anda.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="{% url 'cuaca' %}" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl font-semibold hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 text-center">
+                        <i class="fas fa-cloud-sun-rain mr-2"></i>Cek Cuaca Sekarang
+                    </a>
+                    <a href="{% url 'about' %}" class="bg-white border-2 border-purple-600 text-purple-600 px-8 py-4 rounded-xl font-semibold hover:bg-purple-50 transition-all duration-300 text-center">
+                        <i class="fas fa-users mr-2"></i>Tentang Kami
+                    </a>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-400 rounded-3xl blur-2xl opacity-30 animate-pulse"></div>
+                <div class="relative text-center text-9xl">
+                    <div class="animate-bounce">
+                        ⛅
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="mb-12">
+        <h2 class="text-3xl font-bold text-white text-center mb-8">
+            <i class="fas fa-star mr-2"></i>Fitur Unggulan
+        </h2>
+        <div class="grid md:grid-cols-3 gap-6">
+            <!-- Feature 1 -->
+            <div class="glass-card rounded-2xl p-6 hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+                <div class="bg-gradient-to-br from-blue-500 to-blue-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                    <i class="fas fa-clock text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Data Real-Time</h3>
+                <p class="text-gray-600">
+                    Informasi cuaca diperbarui secara otomatis setiap 10 menit untuk memberikan data paling akurat.
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="glass-card rounded-2xl p-6 hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+                <div class="bg-gradient-to-br from-purple-500 to-purple-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                    <i class="fas fa-map-marked-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Seluruh Indonesia</h3>
+                <p class="text-gray-600">
+                    Cakupan wilayah lengkap dari Sabang sampai Merauke, dari kota besar hingga daerah terpencil.
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="glass-card rounded-2xl p-6 hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+                <div class="bg-gradient-to-br from-pink-500 to-pink-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                    <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Responsif</h3>
+                <p class="text-gray-600">
+                    Tampilan yang optimal di semua perangkat: smartphone, tablet, hingga desktop.
+                </p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="glass-card rounded-2xl p-6 hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+                <div class="bg-gradient-to-br from-green-500 to-green-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                    <i class="fas fa-tachometer-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Informasi Lengkap</h3>
+                <p class="text-gray-600">
+                    Data detail meliputi suhu, kelembaban, kecepatan angin, tekanan udara, dan banyak lagi.
+                </p>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="glass-card rounded-2xl p-6 hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+                <div class="bg-gradient-to-br from-yellow-500 to-yellow-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                    <i class="fas fa-shield-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Data Terpercaya</h3>
+                <p class="text-gray-600">
+                    Menggunakan API resmi Google Cloud untuk data cuaca yang akurat dan terpercaya.
+                </p>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="glass-card rounded-2xl p-6 hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+                <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                    <i class="fas fa-search-location text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Pencarian Mudah</h3>
+                <p class="text-gray-600">
+                    Cukup ketik nama kota dan dapatkan informasi cuaca lengkap dalam hitungan detik.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Section -->
+    {% if feedbacks %}
+    <div class="mb-12">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-white mb-3">
+                <i class="fas fa-comments mr-2"></i>Apa Kata Pengguna Kami
+            </h2>
+            <p class="text-lg text-white/90">
+                Testimoni dari pengguna yang telah merasakan manfaat aplikasi kami
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for feedback in feedbacks %}
+            <div class="glass-card rounded-2xl p-6 hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xl mr-3">
+                        {{ feedback.name|first|upper }}
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-800">{{ feedback.name }}</h4>
+                        <div class="flex items-center">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= feedback.rating %}
+                                    <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                {% else %}
+                                    <i class="far fa-star text-gray-300 text-sm"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 italic mb-3">"{{ feedback.feedback }}"</p>
+                <p class="text-xs text-gray-400">
+                    <i class="fas fa-clock mr-1"></i>{{ feedback.date|slice:":10" }}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-8">
+            <a href="{% url 'feedback' %}" class="inline-block bg-white border-2 border-white text-purple-600 px-8 py-3 rounded-xl font-semibold hover:bg-transparent hover:text-white transition-all duration-300">
+                <i class="fas fa-star mr-2"></i>Berikan Feedback Anda
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- CTA Section -->
+    <div class="glass-card rounded-3xl p-8 md:p-12 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+            Siap Mengecek Cuaca Hari Ini?
+        </h2>
+        <p class="text-lg text-gray-600 mb-6 max-w-2xl mx-auto">
+            Jangan biarkan cuaca mengejutkan Anda. Cek cuaca sekarang dan rencanakan aktivitas Anda dengan lebih baik!
+        </p>
+        <a href="{% url 'cuaca' %}" class="inline-block bg-gradient-to-r from-blue-600 to-purple-600 text-white px-10 py-4 rounded-xl font-semibold hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 text-lg">
+            <i class="fas fa-arrow-right mr-2"></i>Mulai Sekarang
+        </a>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-6 text-center">
+            <div class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+                500+
+            </div>
+            <p class="text-gray-600 font-medium">Kota Tercakup</p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 text-center">
+            <div class="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
+                99%
+            </div>
+            <p class="text-gray-600 font-medium">Akurasi Data</p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 text-center">
+            <div class="text-4xl font-bold bg-gradient-to-r from-pink-600 to-red-600 bg-clip-text text-transparent mb-2">
+                24/7
+            </div>
+            <p class="text-gray-600 font-medium">Akses Tanpa Henti</p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 text-center">
+            <div class="text-4xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent mb-2">
+                10min
+            </div>
+            <p class="text-gray-600 font-medium">Update Interval</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
